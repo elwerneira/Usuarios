@@ -1,0 +1,91 @@
+package usuario.service;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import usuario.service.model.Usuario;
+import usuario.service.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
+class UsuarioApiTests {
+    @Autowired MockMvc mvc;
+    @Autowired UsuarioRepository repository;
+    @Autowired PasswordEncoder encoder;
+    private static final String DATOS = """
+            {"nombre":"Ana","correo":"ana@foro.cl","clave":"AnaDemo2026!"}
+            """;
+
+    @BeforeEach void preparar() {
+        repository.deleteAll();
+        var admin = new Usuario();
+        admin.setNombre("Administrador");
+        admin.setCorreo("admin@foro.cl");
+        admin.setClave(encoder.encode("AdminDemo2026!"));
+        admin.setRol(Usuario.Rol.ADMIN);
+        repository.save(admin);
+    }
+
+    @Test void registroLoginYActualizacionSinExponerClave() throws Exception {
+        String location = mvc.perform(post("/usuarios").contentType("application/json").content(DATOS))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.rol").value("USUARIO"))
+                .andExpect(jsonPath("$.clave").doesNotExist()).andReturn().getResponse().getHeader("Location");
+        var guardado = repository.findByCorreo("ana@foro.cl").orElseThrow();
+        assertThat(guardado.getClave()).isNotEqualTo("AnaDemo2026!");
+        assertThat(encoder.matches("AnaDemo2026!", guardado.getClave())).isTrue();
+        mvc.perform(post("/auth/login").with(httpBasic("ana@foro.cl","AnaDemo2026!")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(guardado.getId()));
+        mvc.perform(put(location).with(httpBasic("ana@foro.cl","AnaDemo2026!"))
+                        .contentType("application/json").content(DATOS.replace("Ana\"", "Ana Maria\"")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nombre").value("Ana Maria"));
+        mvc.perform(get(location).with(httpBasic("ana@foro.cl","AnaDemo2026!")))
+                .andExpect(status().isOk());
+        mvc.perform(delete(location).with(httpBasic("ana@foro.cl","AnaDemo2026!")))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(location).with(httpBasic("admin@foro.cl","AdminDemo2026!")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test void permisosYRoles() throws Exception {
+        mvc.perform(post("/usuarios").contentType("application/json").content(DATOS))
+                .andExpect(status().isCreated());
+        var ana = repository.findByCorreo("ana@foro.cl").orElseThrow();
+        var admin = repository.findByCorreo("admin@foro.cl").orElseThrow();
+        mvc.perform(get("/usuarios")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/usuarios").with(httpBasic("ana@foro.cl","AnaDemo2026!")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/usuarios/" + admin.getId()).with(httpBasic("ana@foro.cl","AnaDemo2026!")))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/usuarios/" + ana.getId() + "/rol").with(httpBasic("ana@foro.cl","AnaDemo2026!"))
+                        .contentType("application/json").content("{\"rol\":\"ADMIN\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/usuarios/" + ana.getId() + "/rol").with(httpBasic("admin@foro.cl","AdminDemo2026!"))
+                        .contentType("application/json").content("{\"rol\":\"ADMIN\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.rol").value("ADMIN"));
+        mvc.perform(get("/usuarios").with(httpBasic("admin@foro.cl","AdminDemo2026!")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].clave").doesNotExist());
+    }
+
+    @Test void credencialesDatosYDuplicados() throws Exception {
+        mvc.perform(post("/auth/login").with(httpBasic("admin@foro.cl","incorrecta")))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/usuarios").contentType("application/json").content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/usuarios").contentType("application/json").content(DATOS))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/usuarios").contentType("application/json").content(DATOS))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/usuarios").contentType("application/json")
+                        .content(DATOS.replace("ana@foro.cl", "sin-correo")))
+                .andExpect(status().isBadRequest());
+    }
+}
