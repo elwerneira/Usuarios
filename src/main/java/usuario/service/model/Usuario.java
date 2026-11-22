@@ -2,6 +2,7 @@ package usuario.service.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Builder;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -22,4 +23,11 @@ public class Usuario {
     private Rol rol = Rol.USUARIO;
 
     public enum Rol { USUARIO, ADMIN }
+
+    @Builder
+    private Usuario(String nombre, String correo, String clave) {
+        this.nombre = nombre;
+        this.correo = correo;
+        this.clave = clave;
+    }
 }

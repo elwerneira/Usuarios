@@ -1,6 +1,6 @@
 # Microservicio de Usuarios
 
-Proyecto de la Semana 2 de Desarrollo Full Stack III. Es parte de un sistema de foros en línea y se encarga del registro, inicio de sesión y administración de usuarios.
+Proyecto de la Semana 5 de Desarrollo Full Stack III, continuando el trabajo de Semana 2. Es parte de un sistema de foros en línea y se encarga del registro, inicio de sesión y administración de usuarios.
 
 El objetivo es practicar una API con Spring Boot, guardar los datos en Oracle y comprobar su funcionamiento desde Postman. Este servicio utiliza el puerto **8081**. El otro proyecto, Foro, consulta a Usuarios para validar las cuentas que publican o comentan.
 
@@ -47,10 +47,10 @@ En una base nueva, ejecutar primero `sql/schema.sql` y después `sql/datos-demo.
 
 ## Iniciar desde Visual Studio Code
 
-Abrir una terminal PowerShell en la carpeta `service`, donde está `pom.xml`:
+Abrir una terminal PowerShell en la carpeta `usuarios`, donde está `pom.xml`:
 
 ```powershell
-cd "C:\Users\Elwer\Documents\Duoc\FullStack lll\Semana 2\usuario\service"
+cd "C:\Users\Elwer\Documents\Duoc\FullStack lll\Semana 5\usuarios"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -123,17 +123,28 @@ Para ejecutar las pruebas automatizadas desde esta carpeta:
 .\mvnw.cmd test
 ```
 
-Utilizan H2 y no modifican Oracle. La colección compartida está en `../../postman/Foros_Semana2.postman_collection.json`: contiene 27 solicitudes para ambos servicios y requiere mantener los dos iniciados. Sus solicitudes finales limpian los registros temporales creados por la propia colección.
+Utilizan H2 y no modifican Oracle. La colección de este servicio está en `postman/usuarios.postman_collection.json`; las instrucciones están en `postman/README.md`. Seguir su orden y usar los IDs que devuelven los POST; no asumir que comienzan en 1.
 
 ## Problemas frecuentes
 
 | Situación | Qué revisar |
 | --- | --- |
-| No reconoce `mvnw.cmd` | Entrar en `usuario/service`, no quedarse en `usuario` |
+| No reconoce `mvnw.cmd` | Entrar en `Semana 5/usuarios`, donde está `mvnw.cmd` |
 | 401 | Basic Auth, correo y contraseña sin espacios ni tabulaciones |
 | 403 | Rol o permiso sobre la cuenta consultada |
 | 404 | ID real devuelto al crear; PUT actualiza registros existentes |
 | 409 al registrar | El correo ya puede estar registrado |
 | Error de conexión Oracle | Base disponible, wallet y accesos del archivo privado |
 
-La [guía general](../../README.md) explica cómo trabajar con ambos microservicios.
+La [guía general](../README.md) explica cómo trabajar con ambos microservicios.
+
+
+## Semana 5: patrón, arquetipo y AWS
+
+Aplicamos Builder al crear usuarios. El servicio construye una entidad nueva con los campos permitidos; el ID lo genera la base. Los cambios de un registro existente siguen usando PUT y verifican sus permisos.
+
+El arquetipo Maven está en `arquetipo`. La [guía de generación](arquetipo/README.md) permite instalar la plantilla y crear un proyecto con otro nombre y paquete. Se generó y probó un proyecto independiente: 5 pruebas H2 aprobadas. La plantilla contiene SQL, pruebas y Dockerfile; excluye wallets y accesos privados.
+
+Dirección AWS: http://3.86.216.48/api/usuarios/. La IP puede cambiar al reiniciar el laboratorio y el acceso HTTP está restringido a la IP autorizada. Usuarios debe estar iniciado para las operaciones protegidas de Foro.
+
+El workflow `.github/workflows/semana5.yml` está preparado para generar el proyecto desde el arquetipo, probarlo y construir su imagen Docker desde esas fuentes. Todavía debe publicarse y ejecutarse en GitHub para demostrar el flujo completo. Los commits requieren autorización; mensaje acordado: `Sumativa semana 5`.

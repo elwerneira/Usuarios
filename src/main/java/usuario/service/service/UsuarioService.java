@@ -47,9 +47,11 @@ public class UsuarioService {
     }
 
     public Perfil crear(Datos datos) {
-        var usuario = new Usuario();
-        aplicar(usuario, datos);
-        usuario.setRol(Rol.USUARIO);
+        var usuario = Usuario.builder()
+                .nombre(datos.nombre().trim())
+                .correo(datos.correo().trim().toLowerCase(Locale.ROOT))
+                .clave(claveCodificada(datos.clave()))
+                .build();
         return perfil(repository.saveAndFlush(usuario));
     }
 
@@ -92,11 +94,15 @@ public class UsuarioService {
     }
 
     private void aplicar(Usuario usuario, Datos datos) {
-        if (datos.clave().getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La clave supera 72 bytes");
-        }
         usuario.setNombre(datos.nombre().trim());
         usuario.setCorreo(datos.correo().trim().toLowerCase(Locale.ROOT));
-        usuario.setClave(encoder.encode(datos.clave()));
+        usuario.setClave(claveCodificada(datos.clave()));
+    }
+
+    private String claveCodificada(String clave) {
+        if (clave.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La clave supera 72 bytes");
+        }
+        return encoder.encode(clave);
     }
 }

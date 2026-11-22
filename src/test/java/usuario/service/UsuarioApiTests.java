@@ -88,4 +88,14 @@ class UsuarioApiTests {
                         .content(DATOS.replace("ana@foro.cl", "sin-correo")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test void registroNoSobrescribeUnUsuarioNiPermiteElegirRol() throws Exception {
+        var admin = repository.findByCorreo("admin@foro.cl").orElseThrow();
+        String datos = DATOS.replace("{", "{\"id\":" + admin.getId() + ",\"rol\":\"ADMIN\",");
+        mvc.perform(post("/usuarios").contentType("application/json").content(datos))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.rol").value("USUARIO"));
+        var ana = repository.findByCorreo("ana@foro.cl").orElseThrow();
+        assertThat(ana.getId()).isNotEqualTo(admin.getId());
+        assertThat(repository.findById(admin.getId()).orElseThrow().getCorreo()).isEqualTo("admin@foro.cl");
+    }
 }

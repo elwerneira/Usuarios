@@ -1,0 +1,438 @@
+{
+  "info": {
+    "name": "Semana 5 - Usuarios",
+    "description": "Pruebas de demostración independientes. Importar, revisar baseUrl y ejecutar en orden. Crea datos temporales y los elimina al final; no ejecutada automáticamente contra Oracle.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://3.86.216.48/api/usuarios"
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "marca",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login administrador",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin@foro.cl",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "AdminDemo2026!",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Listar usuarios como administrador",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin@foro.cl",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "AdminDemo2026!",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/usuarios",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Comprobar falta de autenticación",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/usuarios",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Comprobar permiso de usuario",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "ana@foro.cl",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "AnaDemo2026!",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/usuarios",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Registrar usuario temporal",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/usuarios",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Semana 5\",\n  \"correo\": \"prueba.{{marca}}@foro.cl\",\n  \"clave\": \"PruebaDemo2026!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"usuarioId\");",
+              "pm.collectionVariables.set(\"marca\", String(Date.now()));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().id;",
+              "  pm.test(\"ID generado válido\", () => pm.expect(id).to.be.a(\"number\").and.above(0));",
+              "  if (Number.isInteger(id) && id > 0) pm.collectionVariables.set(\"usuarioId\", String(id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Consultar el usuario creado",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin@foro.cl",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "AdminDemo2026!",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^\\d+$/.test(pm.collectionVariables.get(\"usuarioId\") || \"\")) {",
+              "  console.warn(\"Primero crear el recurso: usuarioId\"); pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Actualizar el usuario creado",
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin@foro.cl",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "AdminDemo2026!",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Semana 5 actualizada\",\n  \"correo\": \"prueba.{{marca}}@foro.cl\",\n  \"clave\": \"PruebaDemo2026!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^\\d+$/.test(pm.collectionVariables.get(\"usuarioId\") || \"\")) {",
+              "  console.warn(\"Primero crear el recurso: usuarioId\"); pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Eliminar solo el usuario temporal",
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin@foro.cl",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "AdminDemo2026!",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^\\d+$/.test(pm.collectionVariables.get(\"usuarioId\") || \"\")) {",
+              "  console.warn(\"Primero crear el recurso: usuarioId\"); pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Verificar que ya no existe",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin@foro.cl",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "AdminDemo2026!",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^\\d+$/.test(pm.collectionVariables.get(\"usuarioId\") || \"\")) {",
+              "  console.warn(\"Primero crear el recurso: usuarioId\"); pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Validar cuerpo vacío",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/usuarios",
+        "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
