@@ -1,13 +1,13 @@
 {
   "info": {
-    "name": "Semana 5 - Usuarios",
-    "description": "Pruebas de demostración independientes. Importar, revisar baseUrl y ejecutar en orden. Crea datos temporales y los elimina al final; no ejecutada automáticamente contra Oracle.",
+    "name": "Semana 8 - Usuarios",
+    "description": "Pruebas de demostración independientes. Importar, revisar baseUrl y ejecutar en orden. Crea datos temporales y los elimina al final.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://3.86.216.48/api/usuarios"
+      "value": "http://localhost:8081"
     },
     {
       "key": "usuarioId",
@@ -164,7 +164,7 @@
         "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Prueba Semana 5\",\n  \"correo\": \"prueba.{{marca}}@foro.cl\",\n  \"clave\": \"PruebaDemo2026!\"\n}",
+          "raw": "{\n  \"nombre\": \"Prueba Semana 8\",\n  \"correo\": \"prueba.{{marca}}@foro.cl\",\n  \"clave\": \"PruebaDemo2026!\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -274,7 +274,7 @@
         "description": "Ejecutar en orden. Solo modificar los registros temporales creados por esta colección.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Prueba Semana 5 actualizada\",\n  \"correo\": \"prueba.{{marca}}@foro.cl\",\n  \"clave\": \"PruebaDemo2026!\"\n}",
+          "raw": "{\n  \"nombre\": \"Prueba Semana 8 actualizada\",\n  \"correo\": \"prueba.{{marca}}@foro.cl\",\n  \"clave\": \"PruebaDemo2026!\"\n}",
           "options": {
             "raw": {
               "language": "json"

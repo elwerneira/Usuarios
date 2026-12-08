@@ -136,18 +136,14 @@ Utilizan H2 y no modifican Oracle. La colección de este servicio está en `post
 | 409 al registrar | El correo ya puede estar registrado |
 | Error de conexión Oracle | Base disponible, wallet y accesos del archivo privado |
 
-La [guía general](../README.md) explica cómo trabajar con ambos microservicios.
+El sistema completo usa además [Foro](https://github.com/elwerneira/Foro), [Moderacion](https://github.com/elwerneira/Moderacion) y el frontend [Foro-Web](https://github.com/elwerneira/Foro-Web).
 
 
-## Semana 5: patrón, arquetipo y AWS
+## Patrón y arquetipo
 
-Aplicamos Builder al crear usuarios. El servicio construye una entidad nueva con los campos permitidos; el ID lo genera la base. Los cambios de un registro existente siguen usando PUT y verifican sus permisos.
+Se aplica Builder al crear usuarios. El servicio construye una entidad nueva con los campos permitidos y el ID lo genera la base.
 
-El arquetipo Maven está en `arquetipo`. La [guía de generación](arquetipo/README.md) permite instalar la plantilla y crear un proyecto con otro nombre y paquete. Se generó y probó un proyecto independiente: 5 pruebas H2 aprobadas. La plantilla contiene SQL, pruebas y Dockerfile; excluye wallets y accesos privados.
-
-Dirección AWS: http://3.86.216.48/api/usuarios/. La IP puede cambiar al reiniciar el laboratorio y el acceso HTTP está restringido a la IP autorizada. Usuarios debe estar iniciado para las operaciones protegidas de Foro.
-
-El workflow `.github/workflows/semana5.yml` está preparado para generar el proyecto desde el arquetipo, probarlo y construir su imagen Docker desde esas fuentes. Todavía debe publicarse y ejecutarse en GitHub para demostrar el flujo completo. Los commits requieren autorización; mensaje acordado: `Sumativa semana 5`.
+El arquetipo Maven está en `arquetipo`. La [guía de generación](arquetipo/README.md) explica cómo instalar la plantilla y crear un proyecto con otro nombre y paquete. El proyecto generado pasa sus 6 pruebas H2. La plantilla no incluye wallets ni accesos privados.
 
 ## Cambios de Semana 8
 
