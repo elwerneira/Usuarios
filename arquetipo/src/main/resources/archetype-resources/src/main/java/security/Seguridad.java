@@ -40,7 +40,8 @@ public class Seguridad {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(r -> r
-                        .requestMatchers(HttpMethod.POST, "/usuarios").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/usuarios", "/auth/recuperar", "/auth/recuperar/confirmar").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/usuarios/nombres").permitAll()
                         .requestMatchers(HttpMethod.GET, "/usuarios").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/usuarios/*/rol").hasRole("ADMIN")
                         .anyRequest().authenticated())

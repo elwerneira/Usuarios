@@ -50,7 +50,7 @@ En una base nueva, ejecutar primero `sql/schema.sql` y después `sql/datos-demo.
 Abrir una terminal PowerShell en la carpeta `usuarios`, donde está `pom.xml`:
 
 ```powershell
-cd "C:\Users\Elwer\Documents\Duoc\FullStack lll\Semana 5\usuarios"
+cd "C:\Users\Elwer\Documents\Duoc\FullStack lll\Semana 8\usuarios"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -148,3 +148,13 @@ El arquetipo Maven está en `arquetipo`. La [guía de generación](arquetipo/REA
 Dirección AWS: http://3.86.216.48/api/usuarios/. La IP puede cambiar al reiniciar el laboratorio y el acceso HTTP está restringido a la IP autorizada. Usuarios debe estar iniciado para las operaciones protegidas de Foro.
 
 El workflow `.github/workflows/semana5.yml` está preparado para generar el proyecto desde el arquetipo, probarlo y construir su imagen Docker desde esas fuentes. Todavía debe publicarse y ejecutarse en GitHub para demostrar el flujo completo. Los commits requieren autorización; mensaje acordado: `Sumativa semana 5`.
+
+## Cambios de Semana 8
+
+| Método | Ruta | Acceso | Acción |
+| --- | --- | --- | --- |
+| POST | `/auth/recuperar` | Público | Recibe `{"correo"}` y devuelve un código válido por 10 minutos |
+| POST | `/auth/recuperar/confirmar` | Público | Recibe `{"correo","codigo","clave"}` y cambia la contraseña |
+| GET | `/usuarios/nombres` | Público | Lista solo `id` y `nombre`, para mostrar autores |
+
+La contraseña exige 10 a 64 caracteres, mayúscula, minúscula, número, símbolo y sin espacios. Al modificar el perfil, si no se envía `clave` se conserva la actual. El código de recuperación se entrega en la respuesta porque no hay servidor de correo; en un sistema real se enviaría por correo.

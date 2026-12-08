@@ -89,6 +89,31 @@ class UsuarioApiTests {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test void recuperarClaveYNombresPublicos() throws Exception {
+        mvc.perform(post("/usuarios").contentType("application/json").content(DATOS.replace("AnaDemo2026!", "sinreglas")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/usuarios").contentType("application/json").content(DATOS)).andExpect(status().isCreated());
+        mvc.perform(get("/usuarios/nombres")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nombre").exists()).andExpect(jsonPath("$[0].correo").doesNotExist());
+        String cuerpo = mvc.perform(post("/auth/recuperar").contentType("application/json")
+                        .content("{\"correo\":\"ana@foro.cl\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String codigo = cuerpo.replaceAll("\\D", "");
+        String nueva = "{\"correo\":\"ana@foro.cl\",\"codigo\":\"%s\",\"clave\":\"NuevaDemo2026!\"}";
+        mvc.perform(post("/auth/recuperar/confirmar").contentType("application/json").content(nueva.formatted("000000")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/auth/recuperar/confirmar").contentType("application/json").content(nueva.formatted(codigo)))
+                .andExpect(status().isNoContent());
+        mvc.perform(post("/auth/recuperar/confirmar").contentType("application/json").content(nueva.formatted(codigo)))
+                .andExpect(status().isBadRequest());
+        var ana = repository.findByCorreo("ana@foro.cl").orElseThrow();
+        // Actualizar sin clave conserva la actual.
+        mvc.perform(put("/usuarios/" + ana.getId()).with(httpBasic("ana@foro.cl","NuevaDemo2026!"))
+                .contentType("application/json").content("{\"nombre\":\"Anita\",\"correo\":\"ana@foro.cl\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(post("/auth/login").with(httpBasic("ana@foro.cl","NuevaDemo2026!"))).andExpect(status().isOk());
+    }
+
     @Test void registroNoSobrescribeUnUsuarioNiPermiteElegirRol() throws Exception {
         var admin = repository.findByCorreo("admin@foro.cl").orElseThrow();
         String datos = DATOS.replace("{", "{\"id\":" + admin.getId() + ",\"rol\":\"ADMIN\",");

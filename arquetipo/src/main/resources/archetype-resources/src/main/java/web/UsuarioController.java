@@ -17,6 +17,18 @@ public class UsuarioController {
     @PostMapping("/auth/login")
     public Perfil login(Authentication auth) { return service.actual(auth); }
 
+    @PostMapping("/auth/recuperar")
+    public Codigo recuperar(@Valid @RequestBody Solicitud datos) { return service.solicitarRecuperacion(datos); }
+
+    @PostMapping("/auth/recuperar/confirmar")
+    public ResponseEntity<Void> restablecer(@Valid @RequestBody Restablecer datos) {
+        service.restablecer(datos);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/usuarios/nombres")
+    public List<Nombre> nombres() { return service.nombres(); }
+
     @PostMapping("/usuarios")
     public ResponseEntity<Perfil> crear(@Valid @RequestBody Datos datos) {
         var creado = service.crear(datos);
@@ -30,7 +42,7 @@ public class UsuarioController {
     public Perfil obtener(@PathVariable Long id, Authentication auth) { return service.obtener(id, auth); }
 
     @PutMapping("/usuarios/{id}")
-    public Perfil actualizar(@PathVariable Long id, @Valid @RequestBody Datos datos, Authentication auth) {
+    public Perfil actualizar(@PathVariable Long id, @Valid @RequestBody Cambios datos, Authentication auth) {
         return service.actualizar(id, datos, auth);
     }
 
