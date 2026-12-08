@@ -1,6 +1,6 @@
 # Microservicio de Usuarios
 
-Proyecto de la Semana 5 de Desarrollo Full Stack III, continuando el trabajo de Semana 2. Es parte de un sistema de foros en línea y se encarga del registro, inicio de sesión y administración de usuarios.
+Proyecto de la Semana 8 de Desarrollo Full Stack III, continuando el trabajo de las semanas 2 y 5. Es parte de un sistema de foros en línea y se encarga del registro, inicio de sesión y administración de usuarios.
 
 El objetivo es practicar una API con Spring Boot, guardar los datos en Oracle y comprobar su funcionamiento desde Postman. Este servicio utiliza el puerto **8081**. El otro proyecto, Foro, consulta a Usuarios para validar las cuentas que publican o comentan.
 
@@ -129,7 +129,7 @@ Utilizan H2 y no modifican Oracle. La colección de este servicio está en `post
 
 | Situación | Qué revisar |
 | --- | --- |
-| No reconoce `mvnw.cmd` | Entrar en `Semana 5/usuarios`, donde está `mvnw.cmd` |
+| No reconoce `mvnw.cmd` | Entrar en `Semana 8/usuarios`, donde está `mvnw.cmd` |
 | 401 | Basic Auth, correo y contraseña sin espacios ni tabulaciones |
 | 403 | Rol o permiso sobre la cuenta consultada |
 | 404 | ID real devuelto al crear; PUT actualiza registros existentes |
